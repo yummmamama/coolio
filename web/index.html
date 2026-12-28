@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b11">
+  <title>NOVA — AI Workspace</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">✦</span><span>NOVA</span></div>
+      <button id="new-chat" class="new-chat">＋ <span>New conversation</span></button>
+      <div class="side-label">WORKSPACE</div>
+      <div class="side-note">Your personal agent, powered by the model you connect.</div>
+      <div class="sidebar-bottom">
+        <div class="status-line"><span class="status-dot" id="status-dot"></span><span id="status-text">Checking model…</span></div>
+        <div class="model-name" id="model-name">Loading model</div>
+        <div class="side-note small">Memory is stored locally in this app's SQLite database.</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="mobile-brand">✦ NOVA</div>
+        <div class="top-caption">AGENTIC AI WORKSPACE</div>
+        <button id="clear-chat" class="quiet-button" title="Clear this conversation and its saved memories">Clear chat</button>
+      </header>
+
+      <section class="conversation" id="conversation">
+        <div class="welcome" id="welcome">
+          <div class="orb">✦</div>
+          <div class="eyebrow">YOUR AI WORKSPACE</div>
+          <h1>Think beyond<br><span>the ordinary.</span></h1>
+          <p>NOVA connects a language model to tools and persistent memory. Ask a question, explore an idea, or work through a problem.</p>
+          <div class="suggestions">
+            <button class="suggestion" data-prompt="Explain how modern language models work, from tokens to inference."><b>◈</b><span><strong>Understand AI</strong><small>How do language models work?</small></span></button>
+            <button class="suggestion" data-prompt="Help me design a realistic 30-day plan to learn Python."><b>↗</b><span><strong>Build a skill</strong><small>Create a practical learning plan</small></span></button>
+            <button class="suggestion" data-prompt="Give me a challenging logic problem and guide me through it one step at a time."><b>⌘</b><span><strong>Challenge my thinking</strong><small>Try a logic problem</small></span></button>
+          </div>
+        </div>
+        <div id="messages" class="messages" aria-live="polite"></div>
+      </section>
+
+      <footer class="composer-wrap">
+        <form id="chat-form" class="composer">
+          <textarea id="prompt" rows="1" maxlength="12000" placeholder="Message NOVA…" aria-label="Message NOVA"></textarea>
+          <div class="composer-bottom">
+            <div class="composer-hint"><span class="spark">✦</span> Tools · Memory · Optional web search</div>
+            <button id="send" class="send-button" type="submit" aria-label="Send message">↑</button>
+          </div>
+        </form>
+        <div class="disclaimer">NOVA can make mistakes. Verify important information.</div>
+      </footer>
+    </main>
+  </div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
