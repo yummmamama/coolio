@@ -82,3 +82,8 @@ python -m unittest discover -s tests -v
 ```
 
 Contributions should add tests for new tools and keep secrets out of commits.
+
+
+## Security note
+
+This starter app has no user authentication or rate limiting. Run it on your own machine only (`127.0.0.1`) unless you add authentication, HTTPS, request limits, and proper secret management first. Do not expose the development server directly to the public internet.
