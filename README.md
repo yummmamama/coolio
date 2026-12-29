@@ -1,89 +1,29 @@
-# NOVA — Agentic LLM
+# NOVA — On-device AI assistant
 
-NOVA is a small, extensible AI assistant application built around an existing language model. It adds a chat interface, tool calling, session history, persistent per-session memory, a safe calculator, and optional web search.
+NOVA is being developed as a native Android app that runs a language model directly on the phone using Google's LiteRT-LM runtime. It is an AI application built around an existing model, not a newly trained frontier model.
 
-> NOVA does not train a frontier model or create intelligence from scratch. Its capability depends on the model configured in `.env`. The app supplies the agent orchestration and user experience around that model.
+## Android app
 
-## Features
+See [android/README.md](android/README.md) for build and setup instructions.
 
-- Works with Ollama locally or any OpenAI-compatible chat-completions endpoint.
-- Agent loop with bounded tool execution.
-- Persistent chat history and user-approved memory, stored in SQLite.
-- Calculator tool with a restricted expression parser (no arbitrary Python execution).
-- Optional Tavily web search.
-- Minimal dark chat UI.
-- Secrets stay on the server in environment variables; never put API keys in frontend code.
+The Android app supports local model import, on-device chat, GPU-first initialization with CPU fallback, and locally stored chat history. It does not require a cloud API key for inference.
 
-## Quick start (local model)
+## Pixel 6 hardware
 
-1. Install Python 3.11+ and [Ollama](https://ollama.com/).
-2. Pull a model that supports tool calling. A small starting point is:
+The Pixel 6 uses Google Tensor G1. Google's currently documented LiteRT-LM Tensor NPU model table lists Tensor G5 and G6 models, not G1. NOVA therefore targets GPU/CPU inference on Pixel 6 and does not claim Tensor TPU acceleration.
 
-   ```bash
-   ollama pull qwen3:8b
-   ```
+Check the current [LiteRT-LM Tensor NPU compatibility table](https://developers.google.com/edge/litert/next/litert_lm_npu) before choosing a model for a different Tensor generation.
 
-3. Create your environment file:
+## Other prototype
 
-   ```bash
-   cp .env.example .env
-   ```
-
-4. Install dependencies and start the server:
-
-   ```bash
-   python -m venv .venv
-   # Windows:
-   .venv\Scripts\activate
-   # macOS/Linux:
-   # source .venv/bin/activate
-   pip install -r requirements.txt
-   uvicorn app:app --reload
-   ```
-
-5. Open http://127.0.0.1:8000.
-
-## Hosted model
-
-Set `OPENAI_BASE_URL`, `OPENAI_API_KEY`, and `MODEL` in `.env` to the endpoint, key, and model name from your provider. The endpoint must support the OpenAI-compatible `/chat/completions` API and tool calling.
-
-Example (use the exact values supplied by your provider):
-
-```dotenv
-OPENAI_BASE_URL=https://api.example.com/v1
-OPENAI_API_KEY=your_key_here
-MODEL=provider-model-name
-```
-
-Never commit your real `.env` file or share API keys in chat or source code. Hosted inference may cost money; check the provider's pricing and usage limits before enabling it.
-
-## Optional web search
-
-Set `TAVILY_API_KEY` in `.env` to enable the `web_search` tool. Without it, NOVA still works with the calculator and memory tools.
-
-## Configuration
-
-See `.env.example`. The default database is `nova.sqlite3` in the project directory.
-
-## Current limitations
-
-- This is an agent application, not a newly trained foundation model.
-- Model quality, context length, speed, and tool reliability depend on the provider and selected model.
-- Memory is scoped to a browser session ID on this installation. It is not encrypted or synced between devices.
-- Web search is optional and requires a Tavily key.
-- Tool execution is deliberately limited; NOVA cannot run arbitrary shell commands or execute arbitrary code.
+The repository root also contains an earlier Python/FastAPI agent prototype. It is separate from the native Android app and requires a computer or server to run; it is not needed for local Android inference.
 
 ## Development
 
-Run the API tests:
+The Android APK is built by the GitHub Actions workflow in `.github/workflows/android.yml`. The Python prototype tests can be run with:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-Contributions should add tests for new tools and keep secrets out of commits.
-
-
-## Security note
-
-This starter app has no user authentication or rate limiting. Run it on your own machine only (`127.0.0.1`) unless you add authentication, HTTPS, request limits, and proper secret management first. Do not expose the development server directly to the public internet.
+NOVA does not yet implement advanced agent tools, document retrieval, or a model fine-tuning pipeline. These are future development tasks.
