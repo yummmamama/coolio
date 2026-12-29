@@ -14,7 +14,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.Conversation
@@ -28,7 +27,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
-import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
 
@@ -43,10 +41,6 @@ class MainActivity : Activity() {
     private lateinit var sendButton: Button
     private lateinit var modelButton: Button
     private var busy = false
-
-    private val modelPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-        if (uri != null) importModel(uri)
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -90,7 +84,7 @@ class MainActivity : Activity() {
 
         modelButton = Button(this).apply {
             text = "Import AI model"
-            setOnClickListener { modelPicker.launch(arrayOf("*/*")) }
+            setOnClickListener { launchModelPicker() }
         }
         page.addView(modelButton)
 
@@ -128,6 +122,22 @@ class MainActivity : Activity() {
         setContentView(page)
     }
 
+    private fun launchModelPicker() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+        }
+        startActivityForResult(intent, REQUEST_MODEL)
+    }
+
+    @Deprecated("Uses the platform document picker for broad Android compatibility.")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_MODEL && resultCode == RESULT_OK) {
+            data?.data?.let { importModel(it) }
+        }
+    }
+
     private fun importModel(uri: Uri) {
         status.text = "Copying model into app storage…"
         modelButton.isEnabled = false
@@ -152,12 +162,10 @@ class MainActivity : Activity() {
     private suspend fun loadModel(file: File) {
         status.text = "Loading model. This can take a while…"
         val loaded = withContext(Dispatchers.IO) {
-            var gpuFailure: Exception? = null
             try {
-                createEngine(file, Backend.GPU())
-            } catch (error: Exception) {
-                gpuFailure = error
-                createEngine(file, Backend.CPU())
+                createEngine(file, Backend.GPU(), "GPU")
+            } catch (_: Exception) {
+                createEngine(file, Backend.CPU(), "CPU fallback")
             }
         }
         engine = loaded.first
@@ -171,7 +179,7 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun createEngine(file: File, backend: Backend): Triple<Engine, Conversation, String> {
+    private fun createEngine(file: File, backend: Backend, backendLabel: String): Triple<Engine, Conversation, String> {
         val instance = Engine(
             EngineConfig(
                 modelPath = file.absolutePath,
@@ -190,8 +198,7 @@ class MainActivity : Activity() {
                     )
                 )
             )
-            val label = if (backend is Backend.GPU) "GPU" else "CPU fallback"
-            return Triple(instance, chat, label)
+            return Triple(instance, chat, backendLabel)
         } catch (error: Exception) {
             instance.close()
             throw error
@@ -310,6 +317,10 @@ class MainActivity : Activity() {
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    companion object {
+        private const val REQUEST_MODEL = 1001
+    }
 
     override fun onDestroy() {
         closeModel()
